@@ -191,7 +191,7 @@ int snmp_synch_response(netsnmp_session *ss, netsnmp_pdu *pdu,
 }
 
 int sprint_realloc_variable(u_char **buf, size_t *buf_len, size_t *out_len,
-		int allow_realloc, int *buf_overflow,
+		int allow_realloc,
 		const oid *objid, size_t objidlen,
 		const netsnmp_variable_list *variable) {
 	char oid_str[512] = {0};
@@ -234,9 +234,6 @@ int sprint_realloc_variable(u_char **buf, size_t *buf_len, size_t *out_len,
 
 	snprintf((char *)*buf, *buf_len, "%s", formatted);
 	*out_len = strlen((char *)*buf);
-	if (buf_overflow) {
-		*buf_overflow = 0;
-	}
 	return 1;
 }
 
