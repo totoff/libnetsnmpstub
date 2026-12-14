@@ -19,6 +19,9 @@ jobs:
           EOF
           apt-get -o Acquire::Check-Valid-Until=false update
           apt-get -o Acquire::Check-Valid-Until=false install -y --no-install-recommends build-essential libsnmp-dev ca-certificates
+      - name: Inspect mib.h signature
+        run: |
+          grep -n -C 3 "sprint_realloc_variable" /usr/include/net-snmp/library/mib.h
       - name: Compile shared stub
         run: |
           gcc -shared -fPIC -Wall -Wextra stub_netsnmp.c -o libnetsnmp.so $(net-snmp-config --cflags)
