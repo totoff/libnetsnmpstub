@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include <net-snmp/net-snmp-config.h>
 #include <net-snmp/net-snmp-includes.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,7 +26,6 @@ void snmp_sess_init(netsnmp_session *session) {
 	session->version = SNMP_DEFAULT_VERSION;
 	session->retries = SNMP_DEFAULT_RETRIES;
 	session->timeout = SNMP_DEFAULT_TIMEOUT;
-	session->remote_port = SNMP_DEFAULT_PORT;
 }
 
 int generate_Ku(const oid *hashtype, u_int hashtype_len,
@@ -66,12 +66,12 @@ int snmp_close(netsnmp_session *session) {
 	return 1;
 }
 
-int snmp_parse_oid(const char *input, oid *objid, size_t *objidlen) {
+oid *snmp_parse_oid(const char *input, oid *objid, size_t *objidlen) {
 	const char *p = input;
 	size_t count = 0;
 
 	if (!input || !objid || !objidlen || *objidlen == 0) {
-		return 0;
+		return NULL;
 	}
 	if (*p == '.') {
 		p++;
@@ -79,19 +79,19 @@ int snmp_parse_oid(const char *input, oid *objid, size_t *objidlen) {
 
 	while (*p != '\0') {
 		if (count >= *objidlen) {
-			return 0;
+			return NULL;
 		}
 		char *end = NULL;
 		unsigned long val = strtoul(p, &end, 10);
 		if (end == p || (*end != '.' && *end != '\0')) {
-			return 0;
+			return NULL;
 		}
 		objid[count++] = (oid)val;
 		p = (*end == '.') ? end + 1 : end;
 	}
 
 	*objidlen = count;
-	return (count > 0) ? 1 : 0;
+	return (count > 0) ? objid : NULL;
 }
 
 netsnmp_pdu *snmp_pdu_create(int type) {
