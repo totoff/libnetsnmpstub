@@ -12,8 +12,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install dependencies
         run: |
-          apt-get update
-          apt-get install -y --no-install-recommends build-essential libsnmp-dev ca-certificates
+          rm -f /etc/apt/sources.list.d/*
+          cat <<'EOF' > /etc/apt/sources.list
+          deb http://archive.debian.org/debian bullseye main
+          deb http://archive.debian.org/debian-security bullseye/updates main
+          EOF
+          apt-get -o Acquire::Check-Valid-Until=false update
+          apt-get -o Acquire::Check-Valid-Until=false install -y --no-install-recommends build-essential libsnmp-dev ca-certificates
       - name: Compile shared stub
         run: |
           gcc -shared -fPIC -Wall -Wextra stub_netsnmp.c -o libnetsnmp.so $(net-snmp-config --cflags)
