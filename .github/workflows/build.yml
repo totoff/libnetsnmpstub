@@ -1,6 +1,8 @@
 name: Build stub libnetsnmp for Debian 11
 
 on:
+  push:
+    branches: [ "**" ]
   workflow_dispatch:
 
 jobs:
@@ -19,14 +21,17 @@ jobs:
           EOF
           apt-get -o Acquire::Check-Valid-Until=false update
           apt-get -o Acquire::Check-Valid-Until=false install -y --no-install-recommends build-essential libsnmp-dev ca-certificates
-      - name: Inspect mib.h signature
-        run: |
-          grep -n -C 3 "sprint_realloc_variable" /usr/include/net-snmp/library/mib.h
       - name: Compile shared stub
         run: |
-          gcc -shared -fPIC -Wall -Wextra stub_netsnmp.c -o libnetsnmp.so $(net-snmp-config --cflags)
+          SONAME="libnetsnmp.so.40"
+          gcc -shared -fPIC -Wall -Wextra stub_netsnmp.c -Wl,-soname,"${SONAME}" -o "${SONAME}" $(net-snmp-config --cflags)
+          ln -sf "${SONAME}" libnetsnmp.so
+          readelf -d "${SONAME}" | grep SONAME
+          nm -D --defined-only "${SONAME}" | head -n 30
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: libnetsnmp-stub-debian11
-          path: libnetsnmp.so
+          path: |
+            libnetsnmp.so.40
+            libnetsnmp.so
